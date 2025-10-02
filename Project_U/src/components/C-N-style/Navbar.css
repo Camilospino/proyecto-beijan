@@ -1,0 +1,51 @@
+/* src/styles/NavbarCustom.css */
+body{
+  background-color: #222222;
+}
+
+
+.custom-navbar {
+    background-color: #222222 !important; /* Fondo oscuro */
+  }
+  
+  /*.custom-navbar .navbar-brand,
+  .custom-navbar .nav-link,
+  .custom-navbar .navbar-text,
+  .custom-navbar .dropdown-item,
+  .custom-navbar .nav-dropdown {
+    color: #ffffff !important; /* Letras blancas 
+   
+  }*/
+  
+  .custom-navbar .nav-link:hover,
+  .custom-navbar .dropdown-item:hover {
+    color: #ff4d4d !important; /* Rojo al pasar el mouse */
+  }
+  
+  .custom-navbar .navbar-brand span {
+    color: #ff4d4d !important; /* Beijian en rojo */
+  }
+  
+  .custom-navbar .form-control {
+    background-color: #333;
+    border: 1px solid #555;
+    color: #fff;
+  }
+  
+  .custom-navbar .form-control::placeholder {
+    color: #ccc;
+  }
+  
+  .custom-navbar .btn-outline-success {
+    border-color: #ff4d4d;
+    color: #ff4d4d;
+  }
+  
+  .custom-navbar .btn-outline-success:hover {
+    background-color: #ff4d4d;
+    color: #fff;
+  }
+  
+.custom-bar{
+    color: #1a1a1a;
+}
