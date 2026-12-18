@@ -1,96 +1,98 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Col, Container, Row } from 'react-bootstrap';
 import Carousel from '../contenido/Carousel';
 import BuscadorRepuestos from '../components/BikeParts/BuscadorRepuestos';
-import MotorcyclePartsFooterBanner from '../components/BikeParts/Banner';
 import MotoCategory from './convenios';
-import 'leaflet/dist/leaflet.css';
-import MapaTiempoReal from '../components/Location/Map';
-import { Modal, Button } from 'react-bootstrap';
-import './style.css'
+import MapaTiendas from '../components/Location/Map';
+import ProductCard from '../components/ProductCard';
+import { CATEGORIAS, PRODUCTOS, PRODUCTOS_DESTACADOS } from '../data/productos';
+
+const BENEFICIOS = [
+  { icono: 'bi-truck', titulo: 'Envíos a todo el país', texto: 'Coordinamos el envío al confirmar tu pedido.' },
+  { icono: 'bi-shield-check', titulo: 'Repuestos de marca', texto: 'Motul, Bosch, Brembo, Michelin y más.' },
+  { icono: 'bi-chat-dots', titulo: 'Asesoría sin costo', texto: 'Te decimos qué pieza le sirve a tu moto.' },
+];
+
+const ICONOS_CATEGORIA = {
+  motor: 'bi-gear-wide-connected',
+  lubricantes: 'bi-droplet-half',
+  frenos: 'bi-disc',
+  filtros: 'bi-wind',
+  electrico: 'bi-battery-charging',
+  iluminacion: 'bi-lightbulb',
+  llantas: 'bi-record-circle',
+};
 
 const Home = () => {
-  const [showModal, setShowModal] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-
-  const handleShow = (product) => {
-    setSelectedProduct(product);
-    setShowModal(true);
-  };
-
-  const handleClose = () => {
-    setShowModal(false);
-    setSelectedProduct(null);
-  };
-
-  const featuredProducts = [
-    { id: 1, name: 'Engine Oil', price: 25.99, featured: true, image: './Oil_image/Motul.jpg', description: 'High-quality motor oil for enhanced performance.' },
-    { id: 2, name: 'Brake Pads', price: 45.0, featured: true, image: './brake/brake_pad.jpg', description: 'Durable brake pads for improved stopping power.' },
-    { id: 3, name: 'Air Filter', price: 15.75, featured: true, image: './filter/Air_KN.jpg', description: 'Premium air filter for better airflow and engine health.' },
-    { id: 4, name: 'Battery', price: 120.0, featured: true, image: './batery/Bosh.webp', description: 'Reliable battery for long-lasting performance.' },
-    { id: 5, name: 'Lights', price: 25.0, featured: true, image: './lights/led_lights.webp', description: 'Bright LED lights for better visibility.' },
-    { id: 6, name: 'Tires', price: 35.0, featured: true, image: './tire/tire.webp', description: 'All-season tires for enhanced grip and safety.' },
-    { id: 7, name: 'Battery', price: 35.0, featured: true, image: './batery/Varta.jpg', description: 'Economical battery with solid performance.' },
-    { id: 8, name: 'Engine Oil', price: 35.0, featured: true, image: './Oil_image/Mobil_Super.webp', description: 'Synthetic motor oil for advanced engine protection.' },
-  ];
+  const cuenta = (id) => PRODUCTOS.filter((p) => p.categoria === id).length;
 
   return (
     <>
       <Carousel />
-      <BuscadorRepuestos />
-      <div className="container py-5">
-        <h1 className="mb-4">Producto destacados</h1>
-        <p className="lead">Featured Products</p>
-        <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-          {featuredProducts.map(product => (
-            <div key={product.id} className="col">
-              <div className="card h-100">
-                <img
-                  src={product.image}
-                  className="card-img-top"
-                  alt={product.name}
-                  onClick={() => handleShow(product)}
-                  style={{ cursor: 'pointer' }}
-                />
-                <div className="card-body">
-                  <h5 className="card-title">{product.name}</h5>
-                  <p className="card-text">${product.price.toFixed(2)}</p>
-                  <button className="btn btn-sm btn-outline-danger">Add to Cart</button>
+
+      <section className="franja-beneficios">
+        <Container>
+          <Row className="g-3">
+            {BENEFICIOS.map((b) => (
+              <Col md={4} key={b.titulo} className="d-flex gap-3 align-items-center">
+                <i className={`bi ${b.icono}`} aria-hidden="true" />
+                <div>
+                  <strong>{b.titulo}</strong>
+                  <div className="small">{b.texto}</div>
                 </div>
-              </div>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      <BuscadorRepuestos />
+
+      <section className="seccion">
+        <Container>
+          <header className="encabezado-seccion">
+            <span className="sobretitulo">Compra por categoría</span>
+            <h2>¿Qué necesita tu moto?</h2>
+          </header>
+          <div className="rejilla-categorias">
+            {CATEGORIAS.map((c) => (
+              <Link key={c.id} to={`/products?categoria=${c.id}`} className="tarjeta-categoria">
+                <i className={`bi ${ICONOS_CATEGORIA[c.id] ?? 'bi-box'}`} aria-hidden="true" />
+                <span>{c.nombre}</span>
+                <small>
+                  {cuenta(c.id)} {cuenta(c.id) === 1 ? 'producto' : 'productos'}
+                </small>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="seccion seccion--gris">
+        <Container>
+          <header className="encabezado-seccion d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+              <span className="sobretitulo">Lo más pedido</span>
+              <h2>Productos destacados</h2>
             </div>
-          ))}
-        </div>
-        <div className="text-center mt-5">
-          <Link to="/products" className="btn btn-danger btn-lg">Shop All Products</Link>
-        </div>
-      </div>
+            <Link to="/products" className="enlace-flecha">
+              Ver todo el catálogo <i className="bi bi-arrow-right" aria-hidden="true" />
+            </Link>
+          </header>
+          <Row xs={1} sm={2} lg={4} className="g-4">
+            {PRODUCTOS_DESTACADOS.map((p) => (
+              <Col key={p.id}>
+                <ProductCard producto={p} />
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
 
       <MotoCategory />
-      <MapaTiempoReal />
-      <MotorcyclePartsFooterBanner />
-
-      {/* Modal */}
-      <Modal show={showModal} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title>{selectedProduct?.name}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <img
-            src={selectedProduct?.image}
-            alt={selectedProduct?.name}
-            className="img-fluid mb-3"
-          />
-          <p><strong>Price:</strong> ${selectedProduct?.price.toFixed(2)}</p>
-          <p>{selectedProduct?.description}</p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>Close</Button>
-          <Button variant="danger">Add to Cart</Button>
-        </Modal.Footer>
-      </Modal>
+      <MapaTiendas />
     </>
   );
 };
 
-
+export default Home;

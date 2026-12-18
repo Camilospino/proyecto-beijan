@@ -1,50 +1,48 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
 import Carousel from 'react-bootstrap/Carousel';
-import 'bootstrap/dist/css/bootstrap.min.css';
 
-const HeroCarousel = () => {
-  return (
-    <Carousel>
-      <Carousel.Item>
-        <img
-          className="d-block w-100"
-          src="https://images.pexels.com/photos/3806255/pexels-photo-3806255.jpeg"
-          alt="Repuestos de auto y moto"
-          style={{ height: '500px', objectFit: 'cover' }}
-        />
-        <Carousel.Caption>
-          <h3>Bienvenido a Auto Parts</h3>
-          <p>Calidad y rendimiento para tu vehículo</p>
-        </Carousel.Caption>
-      </Carousel.Item>
+const DIAPOSITIVAS = [
+  {
+    imagen: 'https://images.pexels.com/photos/3806255/pexels-photo-3806255.jpeg?auto=compress&w=1600',
+    alt: 'Moto estacionada en la calle',
+    titulo: 'Repuestos para tu moto, sin vueltas',
+    texto: 'Busca por la marca y el modelo de tu moto, y pide por WhatsApp.',
+    boton: { texto: 'Ver productos', a: '/products' },
+  },
+  {
+    imagen: 'https://images.pexels.com/photos/29996025/pexels-photo-29996025.jpeg?auto=compress&w=1600',
+    alt: 'Motocicleta clásica en un taller',
+    titulo: 'Frenos que responden',
+    texto: 'Pastillas Brembo para frenar seguro en la ciudad y en carretera.',
+    boton: { texto: 'Ver frenos', a: '/products?categoria=frenos' },
+  },
+  {
+    imagen: 'https://images.pexels.com/photos/18330106/pexels-photo-18330106.jpeg?auto=compress&w=1600',
+    alt: 'Motocicletas en un garaje',
+    titulo: 'Cambio de aceite a tiempo',
+    texto: 'Motul y Mobil para cuidar el motor en el uso diario.',
+    boton: { texto: 'Ver lubricantes', a: '/products?categoria=lubricantes' },
+  },
+];
 
-      <Carousel.Item>
-        <img
-          className="d-block w-100"
-          src="https://images.pexels.com/photos/29996025/pexels-photo-29996025.jpeg"
-          alt="Motocicleta clásica en taller"
-          style={{ height: '500px', objectFit: 'cover' }}
-        />
-        <Carousel.Caption>
-          <h3>Motocicleta Clásica en Taller</h3>
-          <p>Ambiente retro con herramientas y suministros</p>
-        </Carousel.Caption>
+const HeroCarousel = () => (
+  <Carousel className="portada" fade interval={6000}>
+    {DIAPOSITIVAS.map((d, i) => (
+      <Carousel.Item key={d.titulo}>
+        <img className="portada__foto" src={d.imagen} alt={d.alt} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        <div className="portada__texto">
+          <div className="container">
+            <span className="sobretitulo sobretitulo--claro">Beijian Parts</span>
+            {i === 0 ? <h1>{d.titulo}</h1> : <h2 className="h1">{d.titulo}</h2>}
+            <p>{d.texto}</p>
+            <Link to={d.boton.a} className="btn btn-primario btn-lg">
+              {d.boton.texto}
+            </Link>
+          </div>
+        </div>
       </Carousel.Item>
-
-      <Carousel.Item>
-        <img
-          className="d-block w-100"
-          src="https://images.pexels.com/photos/18330106/pexels-photo-18330106.jpeg"
-          alt="Motocicletas en garaje vintage"
-          style={{ height: '500px', objectFit: 'cover' }}
-        />
-        <Carousel.Caption>
-          <h3>Motocicletas en Garaje Vintage</h3>
-          <p>Entorno lleno de piezas y equipos mecánicos</p>
-        </Carousel.Caption>
-      </Carousel.Item>
-    </Carousel>
-  );
-};
+    ))}
+  </Carousel>
+);
 
 export default HeroCarousel;

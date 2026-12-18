@@ -1,0 +1,58 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+
+import CartProvider from './context/CartProvider';
+import CustomNavbar from './components/Navbar';
+import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
+import Home from './pages/Home';
+import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import SearchResults from './components/SearchResult';
+import Nosotros from './pages/Nosotros';
+import Proximamente from './pages/Proximamente';
+import NoEncontrada from './pages/NoEncontrada';
+
+// Secciones que aparecen en el menú pero todavía no están hechas.
+const PROXIMAMENTE = {
+  '/perfil': 'Mi perfil',
+  '/pedidos': 'Mis pedidos',
+  '/favoritos': 'Lista de deseos',
+  '/direcciones': 'Mis direcciones',
+  '/terminos': 'Términos y condiciones',
+  '/privacidad': 'Política de privacidad',
+  '/envios': 'Envíos y devoluciones',
+};
+
+// Al cambiar de página, volver arriba (si no, se abre a mitad de la página).
+function VolverArriba() {
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <CartProvider>
+        <VolverArriba />
+        <CustomNavbar />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/producto/:id" element={<ProductDetail />} />
+            <Route path="/search" element={<SearchResults />} />
+            <Route path="/nosotros" element={<Nosotros />} />
+            {Object.entries(PROXIMAMENTE).map(([ruta, titulo]) => (
+              <Route key={ruta} path={ruta} element={<Proximamente titulo={titulo} />} />
+            ))}
+            <Route path="*" element={<NoEncontrada />} />
+          </Routes>
+        </main>
+        <Footer />
+        <WhatsAppButton />
+      </CartProvider>
+    </BrowserRouter>
+  );
+}
