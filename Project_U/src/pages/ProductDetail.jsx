@@ -9,6 +9,7 @@ import { enlaceWhatsApp } from '../config/tienda';
 import CatalogHeader from '../components/catalogo/CatalogHeader';
 import CatalogFooter from '../components/catalogo/CatalogFooter';
 import ProductCard, { Etiqueta } from '../components/catalogo/ProductCard';
+import LeSirve from '../components/LeSirve';
 import QuickView from '../components/catalogo/QuickView';
 import { descuento } from '../components/catalogo/filtros';
 import NoEncontrada from './NoEncontrada';
@@ -89,6 +90,7 @@ function Ficha({ id }) {
                 {producto.cilindraje && <span className="k-mono"> · {producto.cilindraje}</span>}
               </p>
             )}
+            <LeSirve producto={producto} className="kd__mi-moto" />
 
             <p className="kd__texto">{producto.descripcion}</p>
 
@@ -103,22 +105,28 @@ function Ficha({ id }) {
                 {formatearPrecio(producto.precio)}
               </p>
 
-              <div className="kd__acciones">
-                <div className="k-contador-cant kd__cantidad">
-                  <button type="button" onClick={() => setCantidad(Math.max(1, cantidad - 1))} aria-label="Una unidad menos">
-                    −
-                  </button>
-                  <span aria-live="polite" aria-label={`${cantidad} unidades`}>
-                    {cantidad}
-                  </span>
-                  <button type="button" onClick={() => setCantidad(cantidad + 1)} aria-label="Una unidad más">
-                    +
+              {producto.disponible === false ? (
+                <p className="kd__agotado">
+                  <i className="bi bi-x-circle" aria-hidden="true" /> Agotado por ahora. Escríbenos y te avisamos cuando llegue.
+                </p>
+              ) : (
+                <div className="kd__acciones">
+                  <div className="k-contador-cant kd__cantidad">
+                    <button type="button" onClick={() => setCantidad(Math.max(1, cantidad - 1))} aria-label="Una unidad menos">
+                      −
+                    </button>
+                    <span aria-live="polite" aria-label={`${cantidad} unidades`}>
+                      {cantidad}
+                    </span>
+                    <button type="button" onClick={() => setCantidad(cantidad + 1)} aria-label="Una unidad más">
+                      +
+                    </button>
+                  </div>
+                  <button type="button" className="kc-btn kc-btn--rojo kd__agregar" onClick={() => agregar(producto, cantidad)}>
+                    <i className="bi bi-cart-plus" aria-hidden="true" /> Agregar · {formatearPrecio(producto.precio * cantidad)}
                   </button>
                 </div>
-                <button type="button" className="kc-btn kc-btn--rojo kd__agregar" onClick={() => agregar(producto, cantidad)}>
-                  <i className="bi bi-cart-plus" aria-hidden="true" /> Agregar · {formatearPrecio(producto.precio * cantidad)}
-                </button>
-              </div>
+              )}
 
               {enCarrito > 0 && (
                 <p className="kd__en-carrito">

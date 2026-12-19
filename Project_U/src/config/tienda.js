@@ -20,6 +20,9 @@ export const TIENDA = {
     instagram: '',
     youtube: '',
   },
+
+  // Franja de arriba. Se maneja desde el panel (Datos de la tienda).
+  aviso: { texto: '', visible: false },
 };
 
 // Puntos que se muestran en el mapa.
@@ -58,7 +61,47 @@ export const PUNTOS = [
 ];
 
 // Ciudad que se muestra en la portada y el pie de página.
-export const CIUDAD = PUNTOS[0]?.ciudad ?? 'Colombia';
+export let CIUDAD = PUNTOS[0]?.ciudad ?? 'Colombia';
+
+// "08:00" → "8:00 a. m."
+const hora12 = (hhmm) => {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+};
+
+// Cambia los datos por los que vienen del servidor (src/data/cargar.js), con
+// la misma forma de arriba. Los textos vacíos quedan vacíos.
+export function reemplazarTienda({ tienda, puntos }) {
+  if (tienda) {
+    Object.assign(TIENDA, {
+      nombre: tienda.nombre || TIENDA.nombre,
+      eslogan: tienda.eslogan,
+      whatsapp: tienda.whatsapp,
+      correo: tienda.correo,
+      telefono: tienda.telefono,
+      direccion: tienda.direccion,
+      horario: (tienda.horario ?? []).map((h) => `${h.dias}: ${hora12(h.abre)} – ${hora12(h.cierra)}`),
+      redes: { ...TIENDA.redes, ...tienda.redes },
+      aviso: tienda.aviso ?? { texto: '', visible: false },
+    });
+  }
+  if (Array.isArray(puntos)) {
+    PUNTOS.splice(
+      0,
+      PUNTOS.length,
+      ...puntos.map((p) => ({
+        nombre: p.nombre,
+        tipo: p.tipo,
+        ciudad: p.ciudad,
+        direccion: p.direccion,
+        coords: p.coords,
+        especialidades: p.especialidades,
+        ejemplo: /\(ejemplo\)/i.test(p.nombre),
+      })),
+    );
+    CIUDAD = PUNTOS[0]?.ciudad || 'Colombia';
+  }
+}
 
 export const enlaceWhatsApp = (mensaje = '') => {
   if (!TIENDA.whatsapp) return null;

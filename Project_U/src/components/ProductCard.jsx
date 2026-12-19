@@ -32,9 +32,16 @@ export default function ProductCard({ producto }) {
             type="button"
             className="btn btn-primario btn-sm"
             onClick={() => agregar(producto)}
-            aria-label={`Agregar ${producto.nombre} al carrito`}
+            disabled={producto.disponible === false}
+            aria-label={producto.disponible === false ? `${producto.nombre} está agotado` : `Agregar ${producto.nombre} al carrito`}
           >
-            <i className="bi bi-cart-plus" aria-hidden="true" /> Agregar
+            {producto.disponible === false ? (
+              'Agotado'
+            ) : (
+              <>
+                <i className="bi bi-cart-plus" aria-hidden="true" /> Agregar
+              </>
+            )}
           </button>
         </div>
       </div>

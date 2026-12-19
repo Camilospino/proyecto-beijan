@@ -1,0 +1,36 @@
+/* Franja con el aviso de la tienda (src/components/AvisoTienda.jsx). */
+.aviso-tienda {
+  position: relative;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 48px;
+  background: #e63329;
+  color: #fff;
+  font: 600 14px/1.35 'Inter', system-ui, sans-serif;
+  text-align: center;
+}
+.aviso-tienda p { margin: 0; }
+.aviso-tienda i.bi-megaphone { margin-right: 6px; }
+.aviso-tienda button {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.aviso-tienda button:hover { background: rgba(0, 0, 0, 0.18); }
+.aviso-tienda button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (max-width: 600px) {
+  .aviso-tienda { padding: 8px 44px 8px 14px; font-size: 13px; text-align: left; justify-content: flex-start; }
+}

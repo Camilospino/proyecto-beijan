@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/useCart';
+import MiMotoPildora from '../MiMotoPildora';
 
 export default function Header() {
   const { totalUnidades, abrir } = useCart();
@@ -28,9 +29,13 @@ export default function Header() {
             <i className="bi bi-cart3" aria-hidden="true" />
             {totalUnidades > 0 && <span className="k-contador">{totalUnidades}</span>}
           </button>
-          <a href="#buscar" className="k-btn k-btn--azul k-btn--chico">
-            Buscar mi moto
-          </a>
+          <MiMotoPildora
+            sinMoto={
+              <a href="#buscar" className="k-btn k-btn--azul k-btn--chico">
+                Buscar mi moto
+              </a>
+            }
+          />
         </div>
       </div>
     </header>

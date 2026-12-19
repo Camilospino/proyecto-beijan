@@ -1,28 +1,25 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { MODELOS_POR_MARCA } from './filtros';
+import { guardarMoto, leerMotoGuardada, modeloCoincide } from '../../data/miMoto';
 
-const CLAVE = 'beijian-mi-moto';
 const MARCAS = Object.keys(MODELOS_POR_MARCA).sort((a, b) => a.localeCompare(b, 'es'));
 
+// Arranca con la moto guardada ("Mi moto"), pasando su modelo al nombre corto
+// que usa el catálogo ("FZ 3.0" → "FZ").
 const leer = () => {
-  try {
-    const guardada = JSON.parse(localStorage.getItem(CLAVE));
-    if (guardada && MODELOS_POR_MARCA[guardada.marca]) return guardada;
-  } catch {
-    /* dato dañado: se ignora */
+  const g = leerMotoGuardada();
+  if (g && MODELOS_POR_MARCA[g.marca]) {
+    const modelo = (g.modelo && MODELOS_POR_MARCA[g.marca].find((m) => modeloCoincide(m, g.modelo))) || '';
+    return { marca: g.marca, modelo };
   }
   return { marca: MARCAS[0] ?? '', modelo: '' };
 };
 
-// Tarjeta "Mi moto": elige marca y modelo, la recuerda y filtra el catálogo.
+// Tarjeta "Mi moto": elige marca y modelo, la guarda y filtra el catálogo.
 export default function MiMoto({ activos, onFiltrar, onQuitar }) {
   const [moto, setMoto] = useState(leer);
   const idMarca = useId();
   const idModelo = useId();
-
-  useEffect(() => {
-    localStorage.setItem(CLAVE, JSON.stringify(moto));
-  }, [moto]);
 
   const filtrando =
     activos.marcaMoto.length === 1 &&
@@ -34,6 +31,10 @@ export default function MiMoto({ activos, onFiltrar, onQuitar }) {
       className="kc-moto"
       onSubmit={(e) => {
         e.preventDefault();
+        // Si el modelo guardado es más preciso ("FZ 3.0" y aquí "FZ"), se deja ese.
+        const g = leerMotoGuardada();
+        const masPreciso = g?.marca === moto.marca && moto.modelo && modeloCoincide(moto.modelo, g.modelo);
+        guardarMoto(moto.marca, masPreciso ? g.modelo : moto.modelo);
         onFiltrar(moto.marca, moto.modelo);
       }}
     >

@@ -168,3 +168,21 @@
 @media (prefers-reduced-motion: reduce) {
   .k-capa, .k-capa *, .boton-whatsapp--k { animation: none !important; transition: none !important; }
 }
+
+/* Datos del cliente antes de mandar el pedido por WhatsApp. */
+.k-carrito__datos-cliente { display: grid; gap: 10px; }
+.k-carrito__datos-cliente label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--k-texto-2); }
+.k-carrito__datos-cliente label span { font-weight: 400; color: var(--k-tenue); }
+.k-carrito__datos-cliente input {
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--k-borde-2);
+  border-radius: 12px;
+  background: var(--k-fondo);
+  color: var(--k-texto);
+  font: 400 15px var(--k-cuerpo);
+}
+.k-carrito__datos-cliente input:focus { outline: 0; border-color: var(--k-rojo-claro); }
+.k-carrito__datos-cliente input[aria-invalid='true'] { border-color: var(--k-rojo); }
+.k-carrito__datos-cliente p { font-size: 12.5px; color: var(--k-tenue); }
+.k-carrito__datos-cliente p.is-error { color: #ff8a80; }

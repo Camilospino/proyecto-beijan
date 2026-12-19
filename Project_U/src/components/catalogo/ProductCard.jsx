@@ -3,8 +3,10 @@ import { useCart } from '../../context/useCart';
 import { nombreCategoria } from '../../data/productos';
 import { formatearPrecio } from '../../utils/formato';
 import { descuento } from './filtros';
+import LeSirve from '../LeSirve';
 
 export function Etiqueta({ producto }) {
+  if (producto.disponible === false) return <span className="kc-etiqueta kc-etiqueta--agotado">Agotado</span>;
   if (producto.etiqueta === 'oferta' || descuento(producto) > 0) {
     const d = descuento(producto);
     return <span className="kc-etiqueta kc-etiqueta--oferta">{d > 0 ? `−${d}% oferta` : 'Oferta'}</span>;
@@ -18,6 +20,13 @@ export function BotonCarrito({ producto }) {
   const { cantidadDe, agregar, restar, cambiarCantidad } = useCart();
   const n = cantidadDe(producto.id);
 
+  if (producto.disponible === false) {
+    return (
+      <button type="button" className="kc-btn kc-btn--borde" disabled>
+        Agotado
+      </button>
+    );
+  }
   if (n === 0) {
     return (
       <button type="button" className="kc-btn kc-btn--rojo" onClick={() => agregar(producto)} aria-label={`Agregar ${producto.nombre} al carrito`}>
@@ -67,11 +76,17 @@ export default function ProductCard({ producto, indice, onVistaRapida }) {
         <h3 className="kc-tarjeta__nombre">
           <Link to={`/producto/${producto.id}`}>{producto.nombre}</Link>
         </h3>
-        {motos && (
-          <p className="kc-tarjeta__motos">
-            <i className="bi bi-check-circle-fill" aria-hidden="true" /> Para {motos}
-          </p>
-        )}
+        <LeSirve
+          producto={producto}
+          className="kc-tarjeta__motos"
+          sinMoto={
+            motos && (
+              <p className="kc-tarjeta__motos">
+                <i className="bi bi-check-circle-fill" aria-hidden="true" /> Para {motos}
+              </p>
+            )
+          }
+        />
         <div className="kc-tarjeta__pie">
           <p className="kc-precio-grande">
             {producto.precioAntes > producto.precio && <s>{formatearPrecio(producto.precioAntes)}</s>}

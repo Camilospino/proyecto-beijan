@@ -452,6 +452,7 @@
   pointer-events: none;
 }
 .kc-etiqueta--oferta { background: var(--k-rojo); }
+.kc-etiqueta--agotado { background: #2b3040; color: #e4e4e7; }
 .k .kc-tarjeta__rapida {
   position: absolute;
   right: 12px;
@@ -596,6 +597,8 @@
 .kd__acciones { display: flex; gap: 10px; }
 .k .kd__cantidad { height: 54px; flex: none; }
 .k .kd__agregar { flex: 1; min-height: 54px; font-size: 15px; }
+.kd__mi-moto { margin-top: -6px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); font-size: 15px; }
+.kd__agotado { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 14px; background: #1a0d0e; color: #ffb4ae; font-size: 15px; }
 .kd__en-carrito { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #86efac; }
 .k .kd__whatsapp {
   display: flex;

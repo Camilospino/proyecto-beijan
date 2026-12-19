@@ -26,6 +26,7 @@ export default function CartProvider({ children }) {
   }, [lineas]);
 
   const agregar = useCallback((producto, cantidad = 1) => {
+    if (producto.disponible === false) return; // agotado
     setLineas((actual) => {
       const existe = actual.find((l) => l.id === producto.id);
       if (existe) {

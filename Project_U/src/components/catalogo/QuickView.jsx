@@ -56,9 +56,15 @@ export default function QuickView({ producto, onCerrar }) {
             <Link to={`/producto/${producto.id}`} className="kc-btn kc-btn--borde" onClick={onCerrar}>
               Ver ficha
             </Link>
-            <button type="button" className="kc-btn kc-btn--rojo" onClick={() => agregar(producto)} data-autofocus>
-              <i className="bi bi-cart-plus" aria-hidden="true" /> {n > 0 ? `Agregar otro (${n})` : 'Agregar al carrito'}
-            </button>
+            {producto.disponible === false ? (
+              <button type="button" className="kc-btn kc-btn--borde" disabled>
+                Agotado
+              </button>
+            ) : (
+              <button type="button" className="kc-btn kc-btn--rojo" onClick={() => agregar(producto)} data-autofocus>
+                <i className="bi bi-cart-plus" aria-hidden="true" /> {n > 0 ? `Agregar otro (${n})` : 'Agregar al carrito'}
+              </button>
+            )}
           </div>
         </div>
       </div>

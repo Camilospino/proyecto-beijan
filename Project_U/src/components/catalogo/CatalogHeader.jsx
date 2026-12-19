@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/useCart';
+import MiMotoPildora from '../MiMotoPildora';
 import MegaMenu from './MegaMenu';
 
 // Encabezado K del catálogo: menú, buscador con atajo "/", cuenta y carrito.
@@ -94,6 +95,7 @@ export default function CatalogHeader({ texto, onBuscar, onCategoria }) {
         </form>
 
         <div className="kc-header__acciones">
+          <MiMotoPildora className="kc-sin-movil" />
           <button
             type="button"
             className="k-icono kc-solo-movil"
@@ -106,9 +108,6 @@ export default function CatalogHeader({ texto, onBuscar, onCategoria }) {
           >
             <i className="bi bi-search" aria-hidden="true" />
           </button>
-          <Link to="/perfil" className="k-icono kc-sin-movil" aria-label="Mi cuenta">
-            <i className="bi bi-person" aria-hidden="true" />
-          </Link>
           <button
             type="button"
             className="kc-carrito"

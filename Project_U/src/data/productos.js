@@ -1,5 +1,6 @@
-// Catálogo único de la tienda. Inicio, Productos, el buscador y el detalle
-// leen de aquí: para agregar o cambiar un repuesto se edita solo este archivo.
+// Catálogo de la tienda. Inicio, Productos, el buscador y el detalle leen de
+// aquí. Los productos de verdad vienen de la base de datos (se manejan desde el
+// panel /admin); esta lista es el respaldo si el servidor no responde.
 //
 // Precios en pesos colombianos. Son valores de referencia: revísalos.
 // etiqueta: 'nuevo' | 'oferta' | null. precioAntes: precio tachado si hay oferta.
@@ -210,6 +211,19 @@ export const PRODUCTOS = [
 ];
 
 export const PRODUCTOS_DESTACADOS = PRODUCTOS.filter((p) => p.destacado);
+
+// Cambia el catálogo por el que viene del servidor (src/data/cargar.js).
+// Se cambian las mismas listas (no se crean otras), así todos los archivos que
+// las importan ven los datos nuevos sin tocar nada.
+export function reemplazarCatalogo({ categorias, productos }) {
+  if (Array.isArray(categorias) && categorias.length) {
+    CATEGORIAS.splice(0, CATEGORIAS.length, ...categorias.map(({ id, nombre }) => ({ id, nombre })));
+  }
+  if (Array.isArray(productos)) {
+    PRODUCTOS.splice(0, PRODUCTOS.length, ...productos);
+    PRODUCTOS_DESTACADOS.splice(0, PRODUCTOS_DESTACADOS.length, ...productos.filter((p) => p.destacado));
+  }
+}
 
 export const buscarProducto = (id) => PRODUCTOS.find((p) => p.id === Number(id));
 

@@ -1,0 +1,22 @@
+{
+  "name": "beijian-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Servidor y base de datos del panel de Beijian Parts",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch app.mjs",
+    "start": "node --env-file-if-exists=.env app.mjs",
+    "db:esquema": "node --env-file-if-exists=.env scripts/aplicar-esquema.mjs",
+    "db:migrar": "node --env-file-if-exists=.env scripts/migrar.mjs",
+    "admin:crear": "node --env-file-if-exists=.env scripts/crear-admin.mjs",
+    "admin:clave": "node --env-file-if-exists=.env scripts/crear-admin.mjs --clave"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

@@ -7,10 +7,19 @@ import './styles/tema.css';
 import './styles/inicio.css';
 import './styles/capas.css';
 
-import App from './App';
+import { cargarDatos } from './data/cargar';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+// Primero los datos del servidor y después la página: así ningún archivo lee
+// el catálogo antes de tiempo. El panel (/admin) trae sus propios datos.
+const enPanel = /^\/admin(\/|$)/.test(window.location.pathname);
+
+(enPanel ? Promise.resolve() : cargarDatos())
+  .then(() => import('./App'))
+  .then((modulo) => {
+    const App = modulo.default;
+    createRoot(document.getElementById('root')).render(
+      <StrictMode>
+        <App />
+      </StrictMode>
+    );
+  });

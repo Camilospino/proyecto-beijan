@@ -3,17 +3,17 @@ import { Link } from 'react-router-dom';
 import { ANIOS, CILINDRAJES, MARCAS_MOTO, MODELOS_POR_MARCA } from '../../data/motos';
 import { CATEGORIAS, PRODUCTOS, nombreCategoria } from '../../data/productos';
 import { enlaceWhatsApp } from '../../config/tienda';
+import { guardarMoto, leerMotoGuardada, modeloCoincide, olvidarMoto, useMiMoto } from '../../data/miMoto';
+import '../../styles/mi-moto.css';
 
-const palabras = (texto) =>
-  String(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
-
-// El catálogo guarda modelos cortos ("FZ", "Gixxer", "Pulsar 200"). Un modelo
-// del catálogo le sirve al elegido si sus palabras son el comienzo del nombre
-// elegido: "FZ" sirve para "FZ 3.0", pero "Pulsar 200" no sirve para "Pulsar P150".
-const modeloCoincide = (delCatalogo, elegido) => {
-  const a = palabras(delCatalogo);
-  const b = palabras(elegido);
-  return a.length <= b.length && a.every((p, i) => p === b[i]);
+// Marca y modelo con que arranca el buscador: los de la moto guardada si
+// existen en esta lista; si no, los primeros.
+const inicio = () => {
+  const m = leerMotoGuardada();
+  const marca = m && MODELOS_POR_MARCA[m.marca] ? m.marca : MARCAS_MOTO[0];
+  const modelos = MODELOS_POR_MARCA[marca];
+  const modelo = (m?.marca === marca && modelos.find((x) => modeloCoincide(x, m.modelo))) || modelos[0];
+  return { marca, modelo };
 };
 
 // Busca en el catálogo. El año y el cilindraje todavía no filtran porque los
@@ -45,8 +45,8 @@ function Campo({ etiqueta, valor, opciones, onChange }) {
 }
 
 export default function MotoSearch() {
-  const [marca, setMarca] = useState(MARCAS_MOTO[0]);
-  const [modelo, setModelo] = useState(MODELOS_POR_MARCA[MARCAS_MOTO[0]][0]);
+  const [marca, setMarca] = useState(() => inicio().marca);
+  const [modelo, setModelo] = useState(() => inicio().modelo);
   const [anio, setAnio] = useState(ANIOS[0]);
   const [cilindraje, setCilindraje] = useState(CILINDRAJES[0]);
   const [resultado, setResultado] = useState(null);
@@ -65,6 +65,7 @@ export default function MotoSearch() {
 
   const buscar = (e) => {
     e.preventDefault();
+    guardarMoto(marca, modelo);
     setResultado({ marca, modelo, anio, ...buscarCompatibles(marca, modelo) });
   };
 
@@ -90,9 +91,29 @@ export default function MotoSearch() {
           </button>
         </form>
 
-        <div aria-live="polite">{resultado && <Resultado {...resultado} />}</div>
+        <div aria-live="polite">
+          {resultado && <Resultado {...resultado} />}
+          <MotoGuardada />
+        </div>
       </div>
     </section>
+  );
+}
+
+// "Guardamos tu moto": desde ahí la tienda le marca qué repuestos le sirven.
+function MotoGuardada() {
+  const moto = useMiMoto();
+  if (!moto) return null;
+  return (
+    <p className="k-moto-guardada">
+      <i className="bi bi-check-circle-fill" aria-hidden="true" />
+      <span>
+        Tu moto: <strong>{moto.marca} {moto.modelo}</strong>. En el catálogo te marcamos qué repuestos le sirven.
+      </span>
+      <button type="button" className="k-enlace" onClick={olvidarMoto}>
+        Olvidar
+      </button>
+    </p>
   );
 }
 

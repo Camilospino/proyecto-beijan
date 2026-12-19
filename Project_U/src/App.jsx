@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 
 import CartProvider from './context/CartProvider';
@@ -14,6 +14,10 @@ import SearchResults from './components/SearchResult';
 import Nosotros from './pages/Nosotros';
 import Proximamente from './pages/Proximamente';
 import NoEncontrada from './pages/NoEncontrada';
+import AvisoTienda from './components/AvisoTienda';
+
+// El panel de administrador se descarga solo al entrar a /admin.
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 // Secciones que aparecen en el menú pero todavía no están hechas.
 const PROXIMAMENTE = {
@@ -39,6 +43,18 @@ function VolverArriba() {
 // demás páginas usan la barra y el pie de siempre.
 function Estructura() {
   const { pathname } = useLocation();
+
+  // El panel trae su propia estructura: sin barra, pie, carrito ni WhatsApp.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#07080b' }} />}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   // Páginas con el diseño K: traen su propio encabezado y pie.
   // La ficha de producto solo si el producto existe; si no, sale la página
   // "no encontrada" con la barra de siempre.
@@ -62,6 +78,7 @@ function Estructura() {
   return (
     <>
       <VolverArriba />
+      <AvisoTienda />
       {esK ? (
         rutas
       ) : (

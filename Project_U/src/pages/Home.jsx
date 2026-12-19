@@ -5,6 +5,7 @@ import Header from '../components/inicio/Header';
 import Intro from '../components/inicio/Intro';
 import CategoryCarousel from '../components/inicio/CategoryCarousel';
 import ProductReveal from '../components/inicio/ProductReveal';
+import Ofertas from '../components/inicio/Ofertas';
 import MotoSearch from '../components/inicio/MotoSearch';
 import Workshops from '../components/inicio/Workshops';
 import Footer from '../components/inicio/Footer';
@@ -17,6 +18,7 @@ export default function Home() {
       <main>
         <Intro />
         <CategoryCarousel />
+        <Ofertas />
         <ProductReveal />
         <MotoSearch />
         <BrandMarquee />

@@ -1,0 +1,45 @@
+/* "Mi moto": la línea "Le sirve a tu …" y la pastilla del encabezado. */
+.le-sirve { display: flex; align-items: center; gap: 6px; margin: 0; }
+.le-sirve--si { color: #86efac; }
+.le-sirve.le-sirve--si .bi { color: #22c55e; }
+.le-sirve--marca { color: #fcd34d; }
+.le-sirve.le-sirve--marca .bi { color: #f59e0b; }
+.le-sirve.le-sirve--otro,
+.le-sirve.le-sirve--no,
+.le-sirve.le-sirve--otro .bi,
+.le-sirve.le-sirve--no .bi { color: #8b8f99; }
+
+.mi-moto-pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.08);
+  color: #e4e4e7;
+  font: 600 13.5px 'Inter', system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mi-moto-pildora span { overflow: hidden; text-overflow: ellipsis; }
+.mi-moto-pildora .bi { color: #22c55e; }
+.mi-moto-pildora:hover { border-color: #22c55e; color: #fff; }
+.mi-moto-pildora:focus-visible { outline: 2px solid #22c55e; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .mi-moto-pildora { max-width: 150px; height: 36px; padding: 0 10px; font-size: 12.5px; }
+}
+
+.k-moto-guardada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--k-texto-2, #c4c8cf);
+  font-size: 14.5px;
+}
+.k-moto-guardada .bi { color: #22c55e; }
+.k-moto-guardada button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
