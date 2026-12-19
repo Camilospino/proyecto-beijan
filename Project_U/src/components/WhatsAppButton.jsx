@@ -1,6 +1,6 @@
 import { enlaceWhatsApp } from '../config/tienda';
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ k = false }) {
   const enlace = enlaceWhatsApp('Hola, quiero preguntar por un repuesto.');
 
   // Sin número configurado el botón no se publica. En desarrollo se muestra
@@ -9,7 +9,7 @@ export default function WhatsAppButton() {
 
   return (
     <a
-      className={`boton-whatsapp ${enlace ? '' : 'boton-whatsapp--pendiente'}`}
+      className={`boton-whatsapp ${k && enlace ? 'boton-whatsapp--k' : ''} ${enlace ? '' : 'boton-whatsapp--pendiente'}`}
       href={enlace ?? undefined}
       target="_blank"
       rel="noreferrer"

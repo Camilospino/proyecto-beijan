@@ -4,7 +4,6 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/useCart';
 import { CATEGORIAS } from '../data/productos';
 import { TIENDA } from '../config/tienda';
-import CartPanel from './CartPanel';
 
 // El inicio de sesión todavía es de demostración: no hay servidor de usuarios.
 const CustomNavbar = () => {
@@ -94,8 +93,6 @@ const CustomNavbar = () => {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-
-      <CartPanel />
 
       <Offcanvas show={mostrarCuenta} onHide={cerrarCuenta} placement="end">
         <Offcanvas.Header closeButton>

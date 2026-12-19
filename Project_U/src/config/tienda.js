@@ -25,7 +25,8 @@ export const TIENDA = {
 // Puntos que se muestran en el mapa.
 // tipo: 'tienda' o 'taller'. coords: [latitud, longitud]
 // (en Google Maps: clic derecho sobre el lugar y se copian las dos cifras).
-// PENDIENTE: este punto es de ejemplo, reemplázalo por las sedes y talleres reales.
+// especialidades: lo que se ve debajo del nombre en "Talleres aliados".
+// PENDIENTE: estos puntos son de ejemplo, reemplázalos por las sedes y talleres reales.
 export const PUNTOS = [
   {
     nombre: 'Beijian Parts (ejemplo)',
@@ -33,9 +34,31 @@ export const PUNTOS = [
     ciudad: 'Bogotá',
     direccion: 'PENDIENTE: dirección real',
     coords: [4.60971, -74.08175],
+    especialidades: ['Repuestos', 'Asesoría'],
+    ejemplo: true,
+  },
+  {
+    nombre: 'Taller aliado 1 (ejemplo)',
+    tipo: 'taller',
+    ciudad: 'Bogotá',
+    direccion: 'PENDIENTE: dirección real',
+    coords: [4.6305, -74.0905],
+    especialidades: ['Frenos', 'Motor'],
+    ejemplo: true,
+  },
+  {
+    nombre: 'Taller aliado 2 (ejemplo)',
+    tipo: 'taller',
+    ciudad: 'Bogotá',
+    direccion: 'PENDIENTE: dirección real',
+    coords: [4.5935, -74.1095],
+    especialidades: ['Eléctrico', 'Suspensión', 'Llantas'],
     ejemplo: true,
   },
 ];
+
+// Ciudad que se muestra en la portada y el pie de página.
+export const CIUDAD = PUNTOS[0]?.ciudad ?? 'Colombia';
 
 export const enlaceWhatsApp = (mensaje = '') => {
   if (!TIENDA.whatsapp) return null;

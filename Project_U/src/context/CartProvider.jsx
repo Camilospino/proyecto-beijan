@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Toast, ToastContainer } from 'react-bootstrap';
 import { CartContext } from './cartContext';
+import AddedToast from '../components/AddedToast';
 import { buscarProducto } from '../data/productos';
 
 const CLAVE = 'beijian-carrito';
@@ -41,6 +41,16 @@ export default function CartProvider({ children }) {
     setLineas((actual) => actual.map((l) => (l.id === id ? { ...l, cantidad } : l)));
   }, []);
 
+  // Resta una unidad; si era la última, saca el producto del carrito.
+  const restar = useCallback((id) => {
+    setLineas((actual) =>
+      actual.flatMap((l) => {
+        if (l.id !== id) return [l];
+        return l.cantidad > 1 ? [{ ...l, cantidad: l.cantidad - 1 }] : [];
+      })
+    );
+  }, []);
+
   const quitar = useCallback((id) => {
     setLineas((actual) => actual.filter((l) => l.id !== id));
   }, []);
@@ -56,41 +66,30 @@ export default function CartProvider({ children }) {
       abierto,
       abrir: () => setAbierto(true),
       cerrar: () => setAbierto(false),
+      cantidadDe: (id) => lineas.find((l) => l.id === id)?.cantidad ?? 0,
       agregar,
+      restar,
       cambiarCantidad,
       quitar,
       vaciar,
     };
-  }, [lineas, abierto, agregar, cambiarCantidad, quitar, vaciar]);
+  }, [lineas, abierto, agregar, restar, cambiarCantidad, quitar, vaciar]);
 
   return (
     <CartContext.Provider value={valor}>
       {children}
-      <ToastContainer position="bottom-start" className="p-3 position-fixed" style={{ zIndex: 1080 }}>
-        {aviso && (
-          <Toast key={aviso.clave} onClose={() => setAviso(null)} delay={3000} autohide className="aviso-carrito">
-            <Toast.Body className="d-flex align-items-center gap-3">
-              <img src={aviso.producto.imagen} alt="" width="44" height="44" />
-              <div className="flex-grow-1">
-                <div className="fw-semibold">Agregado al carrito</div>
-                <div className="small text-body-secondary">
-                  {aviso.cantidad} × {aviso.producto.nombre}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-sm btn-primario"
-                onClick={() => {
-                  setAviso(null);
-                  setAbierto(true);
-                }}
-              >
-                Ver
-              </button>
-            </Toast.Body>
-          </Toast>
-        )}
-      </ToastContainer>
+      {aviso && (
+        <AddedToast
+          key={aviso.clave}
+          producto={aviso.producto}
+          total={valor.totalUnidades}
+          onCerrar={() => setAviso(null)}
+          onVer={() => {
+            setAviso(null);
+            setAbierto(true);
+          }}
+        />
+      )}
     </CartContext.Provider>
   );
 }

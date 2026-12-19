@@ -1,8 +1,10 @@
-import { Button, Offcanvas } from 'react-bootstrap';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/useCart';
 import { formatearPrecio } from '../utils/formato';
 import { enlaceWhatsApp, TIENDA } from '../config/tienda';
+import { useDialogo } from './useDialogo';
+import '../styles/capas.css';
 
 const mensajePedido = (items, total) =>
   [
@@ -12,107 +14,115 @@ const mensajePedido = (items, total) =>
   ].join('\n');
 
 export default function CartPanel() {
-  const { items, totalPrecio, abierto, cerrar, cambiarCantidad, quitar, vaciar } = useCart();
+  const { abierto } = useCart();
+  return abierto ? <Panel /> : null;
+}
+
+function Panel() {
+  const { items, totalUnidades, totalPrecio, cerrar, cambiarCantidad, restar, quitar, vaciar } = useCart();
+  const caja = useRef(null);
+  useDialogo(true, cerrar, caja);
   const enlacePedido = enlaceWhatsApp(mensajePedido(items, totalPrecio));
 
   return (
-    <Offcanvas show={abierto} onHide={cerrar} placement="end" className="panel-carrito">
-      <Offcanvas.Header closeButton>
-        <Offcanvas.Title>
-          <i className="bi bi-cart3 me-2" aria-hidden="true" />
-          Tu carrito
-        </Offcanvas.Title>
-      </Offcanvas.Header>
-      <Offcanvas.Body className="d-flex flex-column">
+    <div className="k-capa k-carrito-fondo" onMouseDown={(e) => e.target === e.currentTarget && cerrar()}>
+      <aside ref={caja} className="k-carrito" role="dialog" aria-modal="true" aria-labelledby="carrito-titulo">
+        <header className="k-carrito__cabeza">
+          <div>
+            <h2 id="carrito-titulo" className="k-carrito__titulo">
+              Tu carrito
+            </h2>
+            <p className="k-carrito__mono">
+              {totalUnidades} {totalUnidades === 1 ? 'producto' : 'productos'}
+            </p>
+          </div>
+          <button type="button" className="k-capa__cerrar" onClick={cerrar} aria-label="Cerrar carrito">
+            <i className="bi bi-x-lg" aria-hidden="true" />
+          </button>
+        </header>
+
         {items.length === 0 ? (
-          <div className="text-center my-auto">
-            <i className="bi bi-cart-x display-4 text-body-tertiary" aria-hidden="true" />
-            <h5 className="mt-3">Tu carrito está vacío</h5>
-            <p className="text-body-secondary">Agrega repuestos para empezar tu pedido.</p>
-            <Link to="/products" className="btn btn-primario" onClick={cerrar}>
-              Ver productos
+          <div className="k-carrito__vacio">
+            <i className="bi bi-cart-x" aria-hidden="true" />
+            <p className="k-carrito__titulo">Está vacío</p>
+            <p>Agrega repuestos para empezar tu pedido.</p>
+            <Link to="/products" className="k-capa__btn k-capa__btn--rojo" onClick={cerrar}>
+              Ver el catálogo
             </Link>
           </div>
         ) : (
           <>
-            <ul className="list-unstyled flex-grow-1 overflow-auto mb-3">
+            <ul className="k-carrito__lista">
               {items.map((item) => (
-                <li key={item.id} className="linea-carrito">
-                  <img src={item.imagen} alt="" width="64" height="64" />
-                  <div className="flex-grow-1">
-                    <Link to={`/producto/${item.id}`} className="fw-semibold d-block" onClick={cerrar}>
+                <li key={item.id} className="k-carrito__linea">
+                  <span className="k-carrito__foto">
+                    <img src={item.imagen} alt="" />
+                  </span>
+                  <div className="k-carrito__datos">
+                    <Link to={`/producto/${item.id}`} onClick={cerrar} className="k-carrito__nombre">
                       {item.nombre}
                     </Link>
-                    <span className="small text-body-secondary">{formatearPrecio(item.precio)} c/u</span>
-                    <div className="d-flex align-items-center gap-2 mt-2">
-                      <div className="selector-cantidad">
-                        <button
-                          type="button"
-                          onClick={() => cambiarCantidad(item.id, item.cantidad - 1)}
-                          disabled={item.cantidad <= 1}
-                          aria-label="Quitar una unidad"
-                        >
+                    <span className="k-carrito__unidad">{formatearPrecio(item.precio)} c/u</span>
+                    <div className="k-carrito__fila">
+                      <div className="k-contador-cant">
+                        <button type="button" onClick={() => restar(item.id)} aria-label={`Quitar una unidad de ${item.nombre}`}>
                           −
                         </button>
                         <span aria-live="polite">{item.cantidad}</span>
-                        <button
-                          type="button"
-                          onClick={() => cambiarCantidad(item.id, item.cantidad + 1)}
-                          aria-label="Agregar una unidad"
-                        >
+                        <button type="button" onClick={() => cambiarCantidad(item.id, item.cantidad + 1)} aria-label={`Agregar una unidad de ${item.nombre}`}>
                           +
                         </button>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm text-danger ms-auto"
-                        onClick={() => quitar(item.id)}
-                        aria-label={`Quitar ${item.nombre} del carrito`}
-                      >
-                        <i className="bi bi-trash" aria-hidden="true" />
-                      </button>
+                      <strong>{formatearPrecio(item.precio * item.cantidad)}</strong>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    className="k-carrito__quitar"
+                    onClick={() => quitar(item.id)}
+                    aria-label={`Quitar ${item.nombre} del carrito`}
+                  >
+                    <i className="bi bi-trash3" aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>
 
-            <div className="resumen-carrito">
-              <div className="d-flex justify-content-between">
+            <footer className="k-carrito__pie">
+              <div className="k-carrito__total">
                 <span>Subtotal</span>
-                <span>{formatearPrecio(totalPrecio)}</span>
+                <strong>{formatearPrecio(totalPrecio)}</strong>
               </div>
-              <div className="d-flex justify-content-between small text-body-secondary">
+              <div className="k-carrito__envio">
                 <span>Envío</span>
-                <span>Se acuerda al confirmar</span>
-              </div>
-              <hr />
-              <div className="d-flex justify-content-between fw-bold fs-5 mb-3">
-                <span>Total</span>
-                <span>{formatearPrecio(totalPrecio)}</span>
+                <span>Se calcula al confirmar</span>
               </div>
               {enlacePedido ? (
-                <a className="btn btn-whatsapp w-100 mb-2" href={enlacePedido} target="_blank" rel="noreferrer">
-                  <i className="bi bi-whatsapp me-2" aria-hidden="true" />
-                  Pedir por WhatsApp
+                <a className="k-capa__btn k-capa__btn--whatsapp" href={enlacePedido} target="_blank" rel="noreferrer">
+                  <i className="bi bi-whatsapp" aria-hidden="true" /> Pedir por WhatsApp · {formatearPrecio(totalPrecio)}
                 </a>
               ) : (
-                <Button variant="secondary" className="w-100 mb-2" disabled title="Falta el número en src/config/tienda.js">
-                  Pedido por WhatsApp (falta configurar el número)
-                </Button>
+                <button
+                  type="button"
+                  className="k-capa__btn k-capa__btn--whatsapp"
+                  disabled
+                  title="Falta el número de WhatsApp en src/config/tienda.js"
+                >
+                  <i className="bi bi-whatsapp" aria-hidden="true" /> Pedido por WhatsApp (falta el número)
+                </button>
               )}
-              <div className="d-flex gap-2">
-                <Button variant="outline-secondary" className="flex-grow-1" onClick={cerrar}>
+              <div className="k-carrito__acciones">
+                <button type="button" className="k-capa__btn k-capa__btn--borde" onClick={cerrar}>
                   Seguir comprando
-                </Button>
-                <Button variant="outline-danger" onClick={vaciar}>
+                </button>
+                <button type="button" className="k-capa__btn k-capa__btn--texto" onClick={vaciar}>
                   Vaciar
-                </Button>
+                </button>
               </div>
-            </div>
+            </footer>
           </>
         )}
-      </Offcanvas.Body>
-    </Offcanvas>
+      </aside>
+    </div>
   );
 }

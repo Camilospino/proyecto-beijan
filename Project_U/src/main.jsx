@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './styles/tema.css';
+import './styles/inicio.css';
+import './styles/capas.css';
 
 import App from './App';
 
