@@ -6,11 +6,16 @@ import { enlaceWhatsApp, TIENDA } from '../config/tienda';
 import { useDialogo } from './useDialogo';
 import '../styles/capas.css';
 
+// Si el servidor guardó el pedido, el mensaje sale de lo que él respondió
+// (nombres, precios y total de la base), no de lo que tiene el navegador:
+// así nadie puede mandar un WhatsApp con precios cambiados desde su equipo.
+// La tienda confirma siempre con el número de pedido en el panel.
 const mensajePedido = (items, total, { numero, nombre } = {}) =>
   [
     `Hola ${TIENDA.nombre}, ${nombre ? `soy ${nombre} y ` : ''}quiero hacer este pedido${numero ? ` (Pedido #${String(numero).padStart(4, '0')})` : ''}:`,
     ...items.map((i) => `• ${i.cantidad} × ${i.nombre} (${formatearPrecio(i.precio * i.cantidad)})`),
     `Total: ${formatearPrecio(total)}`,
+    ...(numero ? [] : ['(Sin número de pedido: los precios se confirman con la tienda)']),
   ].join('\n');
 
 // Guarda el pedido en el servidor (lo ve el panel /admin/pedidos). Si falla,
@@ -28,7 +33,7 @@ async function guardarPedido(items, cliente) {
     });
     const datos = await respuesta.json().catch(() => ({}));
     if (!respuesta.ok) return { error: datos.error, campo: datos.campo };
-    return { numero: datos.pedido?.id };
+    return { pedido: datos.pedido };
   } catch {
     return {};
   }
@@ -48,6 +53,7 @@ function Panel() {
   const [cliente, setCliente] = useState({ nombre: '', celular: '' });
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [totalCambio, setTotalCambio] = useState(null);
 
   const celularValido = !cliente.celular.trim() || /^3\d{9}$/.test(cliente.celular.replace(/\D/g, ''));
 
@@ -68,7 +74,12 @@ function Panel() {
       setError(`${r.error}. Revisa el carrito.`);
       return;
     }
-    const url = enlaceWhatsApp(mensajePedido(items, totalPrecio, { numero: r.numero, nombre: cliente.nombre.trim() }));
+    const nombre = cliente.nombre.trim();
+    const url = r.pedido
+      ? enlaceWhatsApp(mensajePedido(r.pedido.lineas, r.pedido.total, { numero: r.pedido.id, nombre }))
+      : enlaceWhatsApp(mensajePedido(items, totalPrecio, { nombre }));
+    // Si un precio cambió desde que se abrió la página, se avisa el total real.
+    setTotalCambio(r.pedido && r.pedido.total !== totalPrecio ? r.pedido.total : null);
     if (pestana) pestana.location.href = url;
     else window.location.href = url;
     setEnviando(false);
@@ -98,6 +109,9 @@ function Panel() {
             <i className="bi bi-whatsapp" aria-hidden="true" />
             <p className="k-carrito__titulo">¡Pedido enviado!</p>
             <p>Termina de mandarlo en WhatsApp. Te respondemos para confirmar el envío.</p>
+            {totalCambio !== null && (
+              <p role="status">El precio de algún repuesto cambió. El total actualizado es {formatearPrecio(totalCambio)}.</p>
+            )}
             <button type="button" className="k-capa__btn k-capa__btn--rojo" onClick={cerrar}>
               Listo
             </button>

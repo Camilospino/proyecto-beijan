@@ -44,6 +44,8 @@ r.post('/pedidos', async (req, res) => {
     return { producto_id: l.id, nombre: p.nombre, cantidad: l.cantidad, precio: p.precio, imagen: p.imagen };
   });
   const total = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
+  // La columna total es int (hasta ~2.147 millones): un pedido así es una broma.
+  if (total > 2_000_000_000) throw new ErrorDatos('El pedido es demasiado grande. Escríbenos por WhatsApp.', 'lineas');
   const guardado = await pool.query(
     `insert into pedidos (lineas, total, cliente_nombre, cliente_telefono, nota)
      values ($1, $2, $3, $4, $5) returning *`,

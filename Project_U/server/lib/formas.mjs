@@ -221,10 +221,15 @@ export const aPedido = (f) => ({
 export function validarPedidoCliente(c) {
   if (!c || typeof c !== 'object' || !Array.isArray(c.lineas)) throw new ErrorDatos('Pedido no válido', 'lineas');
   if (c.lineas.length === 0 || c.lineas.length > 50) throw new ErrorDatos('El pedido está vacío', 'lineas');
-  const lineas = c.lineas.map((l, i) => ({
-    id: entero(l?.id, `lineas.${i}.id`, { min: 1 }),
-    cantidad: entero(l?.cantidad, `lineas.${i}.cantidad`, { min: 1, max: 99 }),
-  }));
+  // El mismo repuesto repetido en varias líneas se junta en una sola.
+  const porId = new Map();
+  c.lineas.forEach((l, i) => {
+    const id = entero(l?.id, `lineas.${i}.id`, { min: 1 });
+    const cantidad = entero(l?.cantidad, `lineas.${i}.cantidad`, { min: 1, max: 99 });
+    porId.set(id, (porId.get(id) ?? 0) + cantidad);
+  });
+  if ([...porId.values()].some((n) => n > 99)) throw new ErrorDatos('Máximo 99 unidades por repuesto', 'lineas');
+  const lineas = [...porId].map(([id, cantidad]) => ({ id, cantidad }));
   const telefono = texto(c.clienteTelefono, 'clienteTelefono', { max: 20 }).replace(/\D/g, '');
   if (telefono && !/^(57)?3\d{9}$/.test(telefono)) {
     throw new ErrorDatos('Un celular de Colombia tiene 10 dígitos y empieza por 3', 'clienteTelefono');
