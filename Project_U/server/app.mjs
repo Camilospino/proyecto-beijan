@@ -11,15 +11,49 @@ import admin, { CARPETA_FOTOS } from './rutas/admin.mjs';
 import publico from './rutas/publico.mjs';
 
 const PUERTO = Number(process.env.PORT ?? 3001);
+// Por defecto solo se escucha en este equipo: nadie más en la red WiFi llega
+// al servidor. En un hosting que lo pida, poner HOST=0.0.0.0 en .env.
+const HOST = process.env.HOST || '127.0.0.1';
+const PRODUCCION = process.env.NODE_ENV === 'production';
+// Qué proxy dice la IP real del visitante (X-Forwarded-For). "loopback" sirve
+// cuando nginx/Caddy está en el mismo servidor. Con otro hosting, ver su guía
+// (p. ej. TRUST_PROXY=1). Si se pone mal, los límites de intentos fallan.
+function confianzaProxy(v) {
+  if (v === undefined || v === '') return 'loopback';
+  if (/^\d+$/.test(v)) return Number(v);
+  if (v === 'false') return false;
+  return v; // p. ej. "loopback, 10.0.0.0/8"
+}
+
+// Qué puede cargar la página: solo cosas propias, más las fuentes de Google,
+// las fotos (pueden venir de otros sitios) y los mapas de OpenStreetMap.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(PRODUCCION ? ['upgrade-insecure-requests'] : []),
+].join('; ');
 const DIST = path.resolve(import.meta.dirname, '../dist');
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 'loopback');
+app.set('trust proxy', confianzaProxy(process.env.TRUST_PROXY));
 app.use(express.json({ limit: '200kb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', CSP);
+  res.setHeader('X-Frame-Options', 'DENY'); // ninguna otra página puede meter esta en un marco
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups'); // deja abrir WhatsApp
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()');
+  if (PRODUCCION) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
 
@@ -59,8 +93,8 @@ app.use((error, req, res, next) => {
   res.status(500).json({ error: 'Algo falló en el servidor. Intenta otra vez.' });
 });
 
-const servidor = app.listen(PUERTO, () => {
-  console.log(`Servidor de Beijian en http://localhost:${PUERTO}`);
+const servidor = app.listen(PUERTO, HOST, () => {
+  console.log(`Servidor de Beijian en http://${HOST}:${PUERTO}${PRODUCCION ? ' (producción)' : ''}`);
 });
 
 for (const senal of ['SIGINT', 'SIGTERM']) {

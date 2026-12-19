@@ -2,7 +2,7 @@
 import express from 'express';
 import { pool } from '../lib/db.mjs';
 import { COLUMNAS_PRODUCTO, ErrorDatos, aPedido, aProducto, aPunto, aTienda, validarPedidoCliente } from '../lib/formas.mjs';
-import { limitador } from '../lib/sesiones.mjs';
+import { ipCliente, limitador } from '../lib/sesiones.mjs';
 
 const r = express.Router();
 
@@ -27,7 +27,8 @@ r.get('/catalogo', async (req, res) => {
 const pedidosPorIp = limitador({ intentos: 15, ventanaMs: 10 * 60 * 1000 });
 
 r.post('/pedidos', async (req, res) => {
-  if (pedidosPorIp.bloqueado(req.ip)) {
+  // Se cuenta al llegar (también los pedidos mal formados).
+  if (!pedidosPorIp.consumir(ipCliente(req))) {
     return res.status(429).json({ error: 'Muchos pedidos seguidos. Espera unos minutos.' });
   }
   const pedido = validarPedidoCliente(req.body);
@@ -48,7 +49,6 @@ r.post('/pedidos', async (req, res) => {
      values ($1, $2, $3, $4, $5) returning *`,
     [JSON.stringify(lineas), total, pedido.clienteNombre, pedido.clienteTelefono, pedido.nota],
   );
-  pedidosPorIp.sumar(req.ip);
   res.status(201).json({ pedido: aPedido(guardado.rows[0]) });
 });
 

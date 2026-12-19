@@ -9,6 +9,14 @@ export class ErrorDatos extends Error {
   }
 }
 
+// Id numérico de la ruta (/productos/:id). Si no es un número válido, se
+// responde "no existe" en vez de mandarlo a la base (antes daba un 500).
+export function idDe(req) {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new ErrorDatos('Eso no existe', null, 404);
+  return id;
+}
+
 // ---------------------------------------------------------------- Productos
 
 export const COLUMNAS_PRODUCTO = `id, nombre, descripcion, precio, precio_antes, categoria_id, marca, marca_moto,

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch app.mjs",
-    "start": "node --env-file-if-exists=.env app.mjs",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env app.mjs",
     "db:esquema": "node --env-file-if-exists=.env scripts/aplicar-esquema.mjs",
     "db:migrar": "node --env-file-if-exists=.env scripts/migrar.mjs",
     "admin:crear": "node --env-file-if-exists=.env scripts/crear-admin.mjs",

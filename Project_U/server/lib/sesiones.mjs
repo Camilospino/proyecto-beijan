@@ -13,7 +13,12 @@ export function leerCookies(req) {
   const cookies = {};
   for (const parte of (req.headers.cookie ?? '').split(';')) {
     const i = parte.indexOf('=');
-    if (i > 0) cookies[parte.slice(0, i).trim()] = decodeURIComponent(parte.slice(i + 1).trim());
+    if (i <= 0) continue;
+    try {
+      cookies[parte.slice(0, i).trim()] = decodeURIComponent(parte.slice(i + 1).trim());
+    } catch {
+      // Cookie mal formada: se ignora (antes tumbaba la petición con un 500).
+    }
   }
   return cookies;
 }
@@ -63,32 +68,57 @@ export async function exigirAdmin(req, res, next) {
 
 // Middleware: los cambios solo se aceptan si vienen de la misma página
 // (otra página no puede mandar un formulario a nombre del admin).
+// req.host (Express 5) trae el puerto y solo usa X-Forwarded-Host si el
+// proxy es de confianza (ver TRUST_PROXY en app.mjs).
 export function mismoOrigen(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-  const origen = req.headers.origin;
-  const host = req.headers['x-forwarded-host'] ?? req.headers.host;
   try {
-    if (origen && new URL(origen).host === host) return next();
+    if (req.headers.origin && new URL(req.headers.origin).host === req.host) return next();
   } catch {
     // Origen mal formado: se rechaza abajo.
   }
   return res.status(403).json({ error: 'Origen no permitido' });
 }
 
+// IP del visitante para los límites. Las IPv6 se agrupan por su red /64:
+// una sola conexión de casa u operador suele tener millones de direcciones
+// IPv6, y sin agruparlas cada intento parecería venir de alguien distinto.
+export function ipCliente(req) {
+  let ip = String(req.ip ?? '').split('%')[0];
+  if (ip.startsWith('::ffff:') && ip.includes('.')) ip = ip.slice(7);
+  if (!ip.includes(':')) return ip;
+  const [izq, der] = ip.split('::');
+  const a = izq ? izq.split(':') : [];
+  const b = der ? der.split(':') : [];
+  const grupos = der === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return `${grupos.slice(0, 4).map((g) => g.padStart(4, '0')).join(':')}::/64`;
+}
+
 // Límite de intentos en memoria: n intentos por ventana, por clave.
-export function limitador({ intentos, ventanaMs }) {
+// consumir() cuenta el intento ANTES de hacer el trabajo (así una ráfaga de
+// peticiones al mismo tiempo no se cuela) y dice si todavía se permite.
+// Si se llena, solo se borran las entradas vencidas; si aun así está lleno,
+// se niegan las claves nuevas: nunca se borra todo (antes eso dejaba saltarse
+// el bloqueo mandando miles de correos inventados).
+export function limitador({ intentos, ventanaMs, maximo = 10_000 }) {
   const registro = new Map();
+  const vigente = (r) => r !== undefined && Date.now() - r.desde <= ventanaMs;
+  const barrer = () => {
+    for (const [clave, r] of registro) if (!vigente(r)) registro.delete(clave);
+  };
   return {
-    bloqueado(clave) {
-      const r = registro.get(clave);
-      if (!r || Date.now() - r.desde > ventanaMs) return false;
-      return r.n >= intentos;
-    },
-    sumar(clave) {
-      const r = registro.get(clave);
-      if (!r || Date.now() - r.desde > ventanaMs) registro.set(clave, { n: 1, desde: Date.now() });
-      else r.n += 1;
-      if (registro.size > 5000) registro.clear();
+    consumir(clave) {
+      let r = registro.get(clave);
+      if (!vigente(r)) {
+        registro.delete(clave);
+        if (registro.size >= maximo) barrer();
+        if (registro.size >= maximo) return false;
+        r = { n: 0, desde: Date.now() };
+        registro.set(clave, r);
+      }
+      if (r.n >= intentos) return false;
+      r.n += 1;
+      return true;
     },
     limpiar(clave) {
       registro.delete(clave);

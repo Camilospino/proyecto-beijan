@@ -12,11 +12,12 @@ import {
   aProducto,
   aPunto,
   aTienda,
+  idDe,
   validarProducto,
   validarPunto,
   validarTienda,
 } from '../lib/formas.mjs';
-import { abrirSesion, cerrarSesion, exigirAdmin, limitador, mismoOrigen } from '../lib/sesiones.mjs';
+import { abrirSesion, cerrarSesion, exigirAdmin, ipCliente, limitador, mismoOrigen } from '../lib/sesiones.mjs';
 
 export const CARPETA_FOTOS = path.resolve(import.meta.dirname, '../uploads/productos');
 
@@ -25,19 +26,31 @@ r.use(mismoOrigen);
 
 // ------------------------------------------------------------------- Sesión
 
-const intentos = limitador({ intentos: 5, ventanaMs: 15 * 60 * 1000 });
+// Tres límites, cada uno por 15 minutos:
+//  - por IP: una sola conexión no prueba más de 20 contraseñas, sin importar el correo;
+//  - por IP y correo: 5 intentos (lo normal al equivocarse escribiendo);
+//  - por correo: 10 intentos desde cualquier lado (frena a quien usa muchas IPs
+//    contra la misma cuenta; el admin de verdad espera unos minutos).
+const VENTANA = 15 * 60 * 1000;
+const porIp = limitador({ intentos: 20, ventanaMs: VENTANA });
+const porIpCorreo = limitador({ intentos: 5, ventanaMs: VENTANA });
+const porCorreo = limitador({ intentos: 10, ventanaMs: VENTANA });
+
 // Hash de relleno: si el correo no existe se verifica igual, así la respuesta
 // tarda lo mismo y no deja adivinar qué correos son de administradores.
 const HASH_RELLENO =
   'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
 
 r.post('/entrar', async (req, res) => {
-  const correo = String(req.body?.correo ?? '').trim().toLowerCase();
+  const correo = String(req.body?.correo ?? '').trim().toLowerCase().slice(0, 120);
   const clave = String(req.body?.clave ?? '');
   if (!correo || !clave) return res.status(400).json({ error: 'Escribe tu correo y tu contraseña' });
 
-  const clave_limite = `${req.ip}|${correo}`;
-  if (intentos.bloqueado(clave_limite)) {
+  const ip = ipCliente(req);
+  // Se cuenta antes de revisar la contraseña: una ráfaga simultánea no se cuela.
+  const permitido =
+    porIp.consumir(ip) && porIpCorreo.consumir(`${ip}|${correo}`) && porCorreo.consumir(correo);
+  if (!permitido) {
     return res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos.' });
   }
   const { rows } = await pool.query(
@@ -46,10 +59,10 @@ r.post('/entrar', async (req, res) => {
   );
   const ok = await verificarClave(clave, rows[0]?.clave_hash ?? HASH_RELLENO);
   if (!rows.length || !ok) {
-    intentos.sumar(clave_limite);
     return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
   }
-  intentos.limpiar(clave_limite);
+  porIpCorreo.limpiar(`${ip}|${correo}`);
+  porCorreo.limpiar(correo);
   await abrirSesion(res, rows[0].id);
   await pool.query('update admins set ultimo_acceso = now() where id = $1', [rows[0].id]);
   res.json({ admin: { id: Number(rows[0].id), nombre: rows[0].nombre, correo: rows[0].correo } });
@@ -109,7 +122,7 @@ r.post('/productos', async (req, res) => {
 
 // Cambios en lote: { ids: [1, 2], cambios: { visible: false } }
 r.patch('/productos', async (req, res) => {
-  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Number.isInteger) : [];
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 1000).map(Number).filter(Number.isSafeInteger) : [];
   if (ids.length === 0) throw new ErrorDatos('No elegiste ningún repuesto', 'ids');
   const cambios = validarProducto(req.body?.cambios).filter((c) =>
     ['visible', 'disponible', 'destacado'].includes(c.campo),
@@ -125,7 +138,7 @@ r.patch('/productos', async (req, res) => {
 
 // { imagen: null } quita la foto (y la borra del disco si fue subida).
 r.patch('/productos/:id', async (req, res) => {
-  const id = Number(req.params.id);
+  const id = idDe(req);
   const { imagen, ...resto } = req.body ?? {};
   const quitarFoto = 'imagen' in (req.body ?? {});
   if (quitarFoto && imagen !== null) throw new ErrorDatos('La foto se cambia subiéndola', 'imagen');
@@ -144,7 +157,7 @@ async function borrarFotoSubida(imagen) {
 }
 
 r.delete('/productos/:id', async (req, res) => {
-  const { rows } = await pool.query('delete from productos where id = $1 returning imagen', [Number(req.params.id)]);
+  const { rows } = await pool.query('delete from productos where id = $1 returning imagen', [idDe(req)]);
   if (!rows.length) return res.status(404).json({ error: 'Ese repuesto ya no existe' });
   await borrarFotoSubida(rows[0].imagen);
   res.json({ ok: true });
@@ -161,7 +174,7 @@ r.post(
   '/productos/:id/foto',
   express.raw({ type: Object.keys(TIPOS_FOTO), limit: '3mb' }),
   async (req, res) => {
-    const id = Number(req.params.id);
+    const id = idDe(req);
     const tipo = TIPOS_FOTO[req.headers['content-type']];
     if (!tipo || !Buffer.isBuffer(req.body) || !firmaValida(req.body, tipo)) {
       throw new ErrorDatos('La foto debe ser JPG, PNG o WebP', 'imagen');
@@ -207,7 +220,7 @@ r.patch('/categorias/:id', async (req, res) => {
 
 // { ids: ['motor', 'frenos', …] } en el orden nuevo.
 r.put('/categorias/orden', async (req, res) => {
-  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 50).map(String) : [];
   const categorias = await enTransaccion(async (db) => {
     for (const [i, id] of ids.entries()) await db.query('update categorias set orden = $2 where id = $1', [id, i + 1]);
     return (await db.query('select id, nombre, orden from categorias order by orden, id')).rows;
@@ -256,14 +269,14 @@ r.patch('/puntos/:id', async (req, res) => {
     `update puntos set nombre = $2, tipo = $3, ciudad = $4, direccion = $5, lat = $6, lng = $7,
        especialidades = $8, visible = $9
      where id = $1 returning *`,
-    [Number(req.params.id), p.nombre, p.tipo, p.ciudad, p.direccion, p.lat, p.lng, p.especialidades, p.visible],
+    [idDe(req), p.nombre, p.tipo, p.ciudad, p.direccion, p.lat, p.lng, p.especialidades, p.visible],
   );
   if (!rows.length) return res.status(404).json({ error: 'Ese punto ya no existe' });
   res.json({ punto: aPunto(rows[0]) });
 });
 
 r.delete('/puntos/:id', async (req, res) => {
-  const { rowCount } = await pool.query('delete from puntos where id = $1', [Number(req.params.id)]);
+  const { rowCount } = await pool.query('delete from puntos where id = $1', [idDe(req)]);
   if (!rowCount) return res.status(404).json({ error: 'Ese punto ya no existe' });
   res.json({ ok: true });
 });
@@ -272,7 +285,7 @@ r.delete('/puntos/:id', async (req, res) => {
 
 r.patch('/pedidos/:id', async (req, res) => {
   const estado = String(req.body?.estado ?? '');
-  const id = Number(req.params.id);
+  const id = idDe(req);
   const { rows } = await pool.query('select estado from pedidos where id = $1', [id]);
   if (!rows.length) return res.status(404).json({ error: 'Ese pedido no existe' });
   if (!PASOS_PEDIDO[rows[0].estado]?.includes(estado)) {

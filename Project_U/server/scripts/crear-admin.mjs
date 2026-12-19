@@ -5,7 +5,7 @@
 //   npm run admin:clave     → pide un correo y una contraseña nueva (y cierra sus sesiones)
 //   npm run admin:crear -- --lista   → muestra los administradores
 import { createInterface } from 'node:readline';
-import { LARGO_MINIMO, cifrarClave } from '../lib/claves.mjs';
+import { LARGO_MAXIMO, LARGO_MINIMO, cifrarClave } from '../lib/claves.mjs';
 import { enTransaccion, pool } from '../lib/db.mjs';
 
 const MAXIMO_SUGERIDO = 2;
@@ -54,6 +54,10 @@ async function pedirClave() {
     const clave = await preguntar(`Contraseña (mínimo ${LARGO_MINIMO} caracteres): `, { secreta: true });
     if (clave.length < LARGO_MINIMO) {
       console.log(`  Muy corta: usa al menos ${LARGO_MINIMO} caracteres.`);
+      continue;
+    }
+    if (clave.length > LARGO_MAXIMO) {
+      console.log(`  Muy larga: usa máximo ${LARGO_MAXIMO} caracteres.`);
       continue;
     }
     const otra = await preguntar('Repítela: ', { secreta: true });
