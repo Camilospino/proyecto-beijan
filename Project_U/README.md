@@ -25,4 +25,4 @@ Las fotos de los productos van en `public/` y se escriben con `/` al inicio, por
 
 - Poner el número de WhatsApp, los datos de contacto y las tiendas y talleres reales en `src/config/tienda.js` (están marcados con "PENDIENTE").
 - Revisar los precios de `src/data/productos.js`: son valores de referencia.
-- El inicio de sesión y el boletín son de demostración: no guardan datos.
+- El boletín es de demostración: no guarda datos. El panel de administrador y el servidor se explican en `server/README.md`.
